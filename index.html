@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🔒 DEVICE LOCKED</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(135deg, #8B0000, #FF0000, #8B0000);
+            color: white;
+            font-family: Arial, Helvetica, sans-serif;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .container {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+        }
+        .lock {
+            font-size: 160px;
+            animation: shake 0.4s infinite;
+            margin-bottom: 10px;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0) rotate(-10deg); }
+            25% { transform: translateX(-15px) rotate(10deg); }
+            75% { transform: translateX(15px) rotate(-10deg); }
+        }
+        h1 {
+            font-size: 2.8em;
+            margin: 5px 0 10px 0;
+            text-shadow: 0 0 20px black;
+        }
+        .warning {
+            color: #ffff00;
+            font-size: 1.6em;
+            animation: blink 0.8s infinite;
+            margin: 15px 0;
+        }
+        @keyframes blink { 50% { opacity: 0.3; } }
+        input {
+            width: 320px;
+            padding: 22px;
+            font-size: 1.5em;
+            border: none;
+            border-radius: 50px;
+            text-align: center;
+            background: rgba(255,255,255,0.95);
+            color: #8B0000;
+            margin: 30px 0;
+        }
+        button {
+            padding: 20px 70px;
+            font-size: 1.4em;
+            background: #FF0000;
+            color: white;
+            border: 4px solid white;
+            border-radius: 50px;
+            font-weight: bold;
+        }
+        .footer {
+            position: absolute;
+            bottom: 40px;
+            font-size: 1.4em;
+            font-weight: bold;
+            text-shadow: 0 0 10px black;
+        }
+        .overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: repeating-linear-gradient(
+                45deg,
+                rgba(0,0,0,0.15),
+                rgba(0,0,0,0.15) 20px,
+                transparent 20px,
+                transparent 40px
+            );
+            pointer-events: none;
+            z-index: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="overlay"></div>
+        
+        <div class="lock">🔒</div>
+        <h1>PERANGKAT ANDA TERKUNCI</h1>
+        <p style="font-size:1.4em;">Aktivitas mencurigakan terdeteksi</p>
+        <p class="warning">⚠️ MASUKKAN PASSWORD BENAR UNTUK MEMBUKA ⚠️</p>
+        
+        <input type="password" id="pass" placeholder="Password" autocomplete="off" autofocus>
+        <button onclick="unlock()">BUKA KUNCI SEKARANG</button>
+        
+        <div class="footer">lock by: ice</div>
+    </div>
+
+    <script>
+        const correct = "ice123";
+
+        function unlock() {
+            const input = document.getElementById('pass').value.trim();
+            if (input === correct) {
+                alert("✅ Password benar! Perangkat terbuka.");
+                document.body.innerHTML = `
+                    <div style="height:100vh;background:#006400;display:flex;align-items:center;justify-content:center;flex-direction:column;color:lime;font-size:2em;text-align:center;">
+                        <h1>✅ BERHASIL DIBUKA</h1>
+                        <p>lock by: ice</p>
+                    </div>`;
+            } else {
+                alert("❌ Password Salah!");
+                document.getElementById('pass').value = "";
+                navigator.vibrate([150, 80, 150, 80, 250]);
+                document.body.style.animation = "shake 0.5s";
+            }
+        }
+
+        // ============== AGRESIF FULLSCREEN & EXIT PREVENTION ==============
+        function forceFullscreen() {
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) elem.requestFullscreen();
+            else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
+            else if (elem.msRequestFullscreen) elem.msRequestFullscreen();
+        }
+
+        // Coba fullscreen terus-menerus
+        setInterval(() => {
+            if (!document.fullscreenElement) forceFullscreen();
+        }, 1500);
+
+        // Exit prevention
+        window.onbeforeunload = function() {
+            return "❌ Perangkat masih terkunci! Masukkan password terlebih dahulu.";
+        };
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === "Escape" || e.key === "Backspace" || e.key === "F5" || e.key === "F11") {
+                e.preventDefault();
+                alert("Anda tidak diizinkan keluar sebelum memasukkan password!");
+            }
+        });
+
+        // Disable back button (Android)
+        history.pushState(null, null, location.href);
+        window.onpopstate = function() {
+            history.pushState(null, null, location.href);
+            alert("❌ Tidak bisa kembali! Masukkan password.");
+        };
+
+        document.addEventListener('contextmenu', e => e.preventDefault());
+        
+        // Install PWA & Fullscreen saat load
+        window.onload = function() {
+            forceFullscreen();
+            setTimeout(forceFullscreen, 1000);
+            setTimeout(forceFullscreen, 2500);
+            
+            // Vibration hint
+            navigator.vibrate(200);
+        };
+
+        // Enter key
+        document.getElementById('pass').addEventListener('keypress', function(e) {
+            if (e.key === "Enter") unlock();
+        });
+    </script>
+</body><!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>🔒 DEVICE LOCKED BY ICE</title>
+    <style>
+        body, html {
+            margin: 0; padding: 0; height: 100%; overflow: hidden;
+            background: linear-gradient(135deg, #4B0000, #FF0000);
+            color: white;
+            font-family: Arial, sans-serif;
+            touch-action: none;
+            user-select: none;
+        }
+        .container {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+        }
+        .lock { font-size: 160px; animation: shake 0.3s infinite; }
+        @keyframes shake {
+            0%,100% { transform: rotate(-15deg) translateX(0); }
+            50% { transform: rotate(15deg) translateX(10px); }
+        }
+        h1 { font-size: 2.7em; margin: 10px 0; text-shadow: 0 0 25px black; }
+        .warning { color: #ffff00; font-size: 1.8em; animation: blink 0.5s infinite; }
+        @keyframes blink { 50% { opacity: 0.3; } }
+        input {
+            width: 300px; padding: 22px; font-size: 1.6em; border: none;
+            border-radius: 50px; text-align: center; margin: 30px 0;
+        }
+        button {
+            padding: 20px 80px; font-size: 1.5em; background: #FF0000;
+            color: white; border: 5px solid white; border-radius: 50px; font-weight: bold;
+        }
+        .footer { position: absolute; bottom: 35px; font-size: 1.4em; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="lock">🔒</div>
+        <h1>PERANGKAT TERKUNCI</h1>
+        <p class="warning">⚠️ MASUKKAN PASSWORD UNTUK MEMBUKA ⚠️</p>
+        
+        <input type="password" id="pass" placeholder="Password" autocomplete="off" autofocus>
+        <button onclick="unlock()">BUKA KUNCI</button>
+        
+        <div class="footer">lock by: ice</div>
+    </div>
+
+    <script>
+        const correct = "ice123";
+
+        function unlock() {
+            if (document.getElementById('pass').value === correct) {
+                alert("✅ Berhasil dibuka!");
+                document.body.innerHTML = `<div style="height:100vh;background:#006400;color:lime;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:2.5em;"><h1>✅ UNLOCKED</h1><p>lock by: ice</p></div>`;
+            } else {
+                alert("❌ Password Salah!");
+                document.getElementById('pass').value = "";
+                navigator.vibrate([200,50,200,50,300]);
+            }
+        }
+
+        // ============== MAKSIMAL AGRESIF ==============
+        function goFull() {
+            const doc = document.documentElement;
+            if (doc.requestFullscreen) doc.requestFullscreen();
+            else if (doc.webkitRequestFullscreen) doc.webkitRequestFullscreen();
+        }
+
+        // Fullscreen terus menerus
+        setInterval(() => {
+            if (!document.fullscreenElement) goFull();
+        }, 800);
+
+        // Blokir back button
+        history.pushState(null, null, location.href);
+        window.onpopstate = () => {
+            history.pushState(null, null, location.href);
+            alert("❌ Tidak bisa kembali! Masukkan password.");
+        };
+
+        // Cegah tombol home & navigasi sebanyak mungkin
+        window.onbeforeunload = () => "Perangkat masih terkunci!";
+
+        document.addEventListener('keydown', e => {
+            if (e.key === "Escape" || e.key === "Home" || e.key === "Backspace") {
+                e.preventDefault();
+                alert("Tombol ini diblokir!");
+            }
+        });
+
+        // Cegah context menu & long press
+        document.addEventListener('contextmenu', e => e.preventDefault());
+
+        // Install sebagai PWA (lebih mirip aplikasi)
+        window.onload = () => {
+            goFull();
+            setTimeout(goFull, 600);
+            setTimeout(goFull, 1500);
+            
+            // Hint getar
+            navigator.vibrate(150);
+        };
+
+        // Enter key
+        document.getElementById('pass').addEventListener('keypress', e => {
+            if (e.key === "Enter") unlock();
+        });
+    </script>
+</body>
+</html>
+</html>
